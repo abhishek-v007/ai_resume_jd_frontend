@@ -1,6 +1,6 @@
 import type { CustomizedResume, CustomizeResult } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
 
 function detailFromError(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "detail" in payload) {
@@ -189,6 +189,41 @@ export async function downloadResumePdf(
   }
 
   return res.blob();
+}
+
+export async function downloadCoverLetterPdf(
+  coverLetter: string,
+  candidateName = "Cover Letter"
+): Promise<Blob> {
+  const res = await fetch(`${API_URL}/api/download/cover-letter`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      cover_letter: coverLetter,
+      candidate_name: candidateName,
+    }),
+  });
+
+  if (!res.ok) {
+    let payload: unknown = null;
+    try {
+      payload = await res.json();
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detailFromError(payload, `Download failed (${res.status})`));
+  }
+
+  return res.blob();
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function formatFileSize(bytes: number): string {

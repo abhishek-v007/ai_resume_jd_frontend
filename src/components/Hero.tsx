@@ -1,20 +1,27 @@
+import Link from "next/link";
+import { ArrowUpRight } from "@/components/Icons";
+
 export default function Hero() {
   return (
-    <header className="hero">
-      <div className="hero-inner">
-        <p className="brand">TailorResume</p>
-        <h1 className="hero-line">
-          Match your resume to the role — without rewriting from scratch.
-        </h1>
-        <p className="hero-sub">
+    <main className="landing">
+      <div className="mist mist-one" aria-hidden="true" />
+      <div className="mist mist-two" aria-hidden="true" />
+      <div className="angle-wash" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+      <section className="hero">
+        <div className="brand-lockup" aria-label="TailorResume">
+          Tailor<span>Resume</span>
+        </div>
+        <h1>Match your resume to the role — without rewriting from scratch.</h1>
+        <p>
           Paste a job description, upload your resume, and get a tailored version
           shaped for that posting.
         </p>
-        <a href="#workspace" className="cta">
-          Start customizing
-        </a>
-      </div>
-      <div className="hero-wash" aria-hidden="true" />
-    </header>
+        <Link href="/customize" className="primary hero-cta">
+          Start customizing <ArrowUpRight />
+        </Link>
+      </section>
+      <div className="landing-index">01&nbsp;&nbsp;/&nbsp;&nbsp;TAILORED FOR WHAT’S NEXT</div>
+    </main>
   );
 }

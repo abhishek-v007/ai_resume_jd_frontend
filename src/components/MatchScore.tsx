@@ -6,28 +6,36 @@ type Props = {
 
 export default function MatchScore({ score }: Props) {
   const clamped = Math.max(0, Math.min(100, score));
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
   const label =
-    clamped >= 80 ? "Strong match" : clamped >= 60 ? "Solid match" : "Partial match";
+    clamped >= 80 ? "Excellent match" : clamped >= 60 ? "Solid match" : "Partial match";
 
   return (
-    <div className="score animate-score" style={{ ["--score" as string]: `${clamped}%` }}>
-      <div className="score-ring" aria-hidden="true">
-        <svg viewBox="0 0 36 36">
-          <path
-            className="score-bg"
-            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-          />
-          <path
-            className="score-fg"
-            strokeDasharray={`${clamped}, 100`}
-            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+    <div className="match-summary">
+      <div className="score-wrap">
+        <svg viewBox="0 0 104 104" className="score-ring" aria-hidden="true">
+          <circle cx="52" cy="52" r={radius} className="score-track" />
+          <circle
+            cx="52"
+            cy="52"
+            r={radius}
+            className="score-value"
+            style={{
+              strokeDasharray: circumference,
+              strokeDashoffset: circumference * (1 - clamped / 100),
+            }}
           />
         </svg>
-        <span className="score-num">{clamped}%</span>
+        <div className="score-number">
+          <strong>{clamped}</strong>
+          <span>%</span>
+        </div>
       </div>
       <div>
-        <p className="score-title">JD match score</p>
-        <p className="score-label">{label}</p>
+        <span>MATCH SCORE</span>
+        <strong>{label}</strong>
+        <p>Based on overlap with this JD</p>
       </div>
     </div>
   );

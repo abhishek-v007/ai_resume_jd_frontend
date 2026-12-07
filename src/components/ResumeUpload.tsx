@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { FileText, Upload } from "@/components/Icons";
 import { formatFileSize } from "@/lib/api";
 
 type Props = {
@@ -10,7 +11,8 @@ type Props = {
   disabled?: boolean;
 };
 
-const ACCEPTED = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const ACCEPTED =
+  ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const MAX_MB = 5;
 
 export default function ResumeUpload({ file, onFile, error, disabled }: Props) {
@@ -41,68 +43,76 @@ export default function ResumeUpload({ file, onFile, error, disabled }: Props) {
     [onFile]
   );
 
-  const onDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-    if (disabled) return;
-    const dropped = e.dataTransfer.files?.[0] || null;
-    validateAndSet(dropped);
-  };
-
   const displayError = error || localError;
 
   return (
-    <div className="field">
-      <span className="field-label">Resume upload</span>
-      <div
-        className={`dropzone ${dragOver ? "over" : ""} ${file ? "has-file" : ""} ${displayError ? "has-error" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (!disabled) setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={onDrop}
-        onClick={() => !disabled && inputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-      >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPTED}
-          className="sr-only"
-          disabled={disabled}
-          onChange={(e) => validateAndSet(e.target.files?.[0] || null)}
-        />
-        {file ? (
-          <div className="file-info animate-in">
-            <p className="file-name">{file.name}</p>
-            <p className="file-size">{formatFileSize(file.size)}</p>
-            <button
-              type="button"
-              className="linkish"
-              onClick={(e) => {
-                e.stopPropagation();
-                validateAndSet(null);
-                if (inputRef.current) inputRef.current.value = "";
-              }}
-            >
-              Remove
-            </button>
-          </div>
-        ) : (
-          <div className="drop-hint">
-            <p>Drop PDF or DOCX here</p>
-            <p className="muted">or click to browse · max {MAX_MB}MB</p>
-          </div>
-        )}
+    <div className="field-group">
+      <div className="field-label">
+        <label>Current resume</label>
+        <span>PDF or DOCX · MAX {MAX_MB} MB</span>
       </div>
+
+      {file ? (
+        <div className={`uploaded-file ${displayError ? "has-error" : ""}`}>
+          <div className="file-icon">
+            <FileText />
+          </div>
+          <div className="file-meta">
+            <strong>{file.name}</strong>
+            <span>
+              {formatFileSize(file.size)} · Ready to customize
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="Remove uploaded resume"
+            disabled={disabled}
+            onClick={() => {
+              validateAndSet(null);
+              if (inputRef.current) inputRef.current.value = "";
+            }}
+          >
+            ×
+          </button>
+          <div className="upload-progress" />
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`upload-zone ${dragOver ? "dragging" : ""} ${displayError ? "has-error" : ""}`}
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!disabled) setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            if (disabled) return;
+            validateAndSet(e.dataTransfer.files?.[0] || null);
+          }}
+        >
+          <span className="upload-icon">
+            <Upload />
+          </span>
+          <strong>Drop your resume here</strong>
+          <span>
+            or <u>browse your files</u>
+          </span>
+        </button>
+      )}
+
+      <input
+        ref={inputRef}
+        className="visually-hidden"
+        type="file"
+        accept={ACCEPTED}
+        disabled={disabled}
+        onChange={(e) => validateAndSet(e.target.files?.[0] || null)}
+      />
+
       {displayError ? <span className="hint error">{displayError}</span> : null}
     </div>
   );

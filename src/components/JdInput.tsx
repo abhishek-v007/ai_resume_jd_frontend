@@ -8,31 +8,36 @@ type Props = {
 };
 
 const MIN_LENGTH = 50;
+const MAX_LENGTH = 5000;
 
 export default function JdInput({ value, onChange, error, disabled }: Props) {
   const tooShort = value.trim().length > 0 && value.trim().length < MIN_LENGTH;
 
   return (
-    <div className="field">
-      <label htmlFor="jd" className="field-label">
-        Job description
-      </label>
+    <div className="field-group jd-group">
+      <div className="field-label">
+        <label htmlFor="jd">Job description</label>
+        <span>
+          {value.length.toLocaleString()} / {MAX_LENGTH.toLocaleString()}
+        </span>
+      </div>
       <textarea
         id="jd"
-        className={`textarea ${error || tooShort ? "has-error" : ""}`}
+        maxLength={MAX_LENGTH}
+        className={error || tooShort ? "has-error" : ""}
         placeholder="Paste the full job description here…"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        rows={10}
       />
-      <div className="field-meta">
-        <span className={tooShort ? "hint warn" : "hint"}>
-          {value.trim().length} characters
-          {tooShort ? ` · need at least ${MIN_LENGTH}` : ""}
-        </span>
-        {error ? <span className="hint error">{error}</span> : null}
-      </div>
+      {(tooShort || error) && (
+        <div className="field-meta">
+          {tooShort ? (
+            <span className="hint warn">Need at least {MIN_LENGTH} characters</span>
+          ) : null}
+          {error ? <span className="hint error">{error}</span> : null}
+        </div>
+      )}
     </div>
   );
 }
