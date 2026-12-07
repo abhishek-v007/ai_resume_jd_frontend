@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import CoverLetterPanel from "@/components/CoverLetterPanel";
 import { ArrowUpRight } from "@/components/Icons";
 import JdInput from "@/components/JdInput";
@@ -39,6 +39,11 @@ export default function CustomizePage() {
   const [coverLoading, setCoverLoading] = useState(false);
   const [coverError, setCoverError] = useState<string | null>(null);
 
+  // Sync lock — React setState is async, so double-clicks can fire 2+ Gemini calls
+  // before `loading` flips true (easy to hit free-tier rate limits).
+  const customizeInFlight = useRef(false);
+  const coverInFlight = useRef(false);
+
   const canSubmit = useMemo(() => {
     return jd.trim().length >= MIN_JD && !!file && !loading;
   }, [jd, file, loading]);
@@ -50,6 +55,8 @@ export default function CustomizePage() {
     resumeText: string,
     summary?: string
   ) {
+    if (coverInFlight.current) return;
+    coverInFlight.current = true;
     setCoverLoading(true);
     setCoverError(null);
     try {
@@ -60,12 +67,15 @@ export default function CustomizePage() {
         err instanceof Error ? err.message : "Failed to generate cover letter."
       );
     } finally {
+      coverInFlight.current = false;
       setCoverLoading(false);
     }
   }
 
   async function onCustomize(e: React.FormEvent) {
     e.preventDefault();
+    if (customizeInFlight.current || loading) return;
+
     setJdError(null);
     setFileError(null);
     setFormError(null);
@@ -81,6 +91,7 @@ export default function CustomizePage() {
       return;
     }
 
+    customizeInFlight.current = true;
     setLoading(true);
     setResume(null);
     setOriginalText("");
@@ -96,8 +107,15 @@ export default function CustomizePage() {
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 50);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Something went wrong.");
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+      setFormError(
+        /rate|quota|429/i.test(message)
+          ? `${message} Wait about 60 seconds, then try once — do not click repeatedly.`
+          : message
+      );
     } finally {
+      customizeInFlight.current = false;
       setLoading(false);
     }
   }
@@ -192,7 +210,7 @@ export default function CustomizePage() {
             >
               {loading ? (
                 <>
-                  <span className="spinner" /> Tailoring your resume…
+                  <span className="spinner" /> Working… please wait (up to 2 min)
                 </>
               ) : (
                 <>
